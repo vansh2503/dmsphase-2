@@ -1,12 +1,15 @@
+/**
+ * Keyboard Shortcuts Hook
+ * Registers and manages keyboard shortcuts for the application
+ */
 import { useEffect } from 'react';
 
 /**
  * Hook for registering keyboard shortcuts
- * 
- * @param {Object} shortcuts - Map of key combinations to handlers
+ * @param {Object} shortcuts - Map of key combinations to handler functions
  * @param {boolean} enabled - Enable/disable shortcuts (default: true)
  * 
- * Example:
+ * @example
  * useKeyboardShortcuts({
  *   'ctrl+k': () => openSearch(),
  *   'ctrl+n': () => openNewForm(),
@@ -18,7 +21,7 @@ export const useKeyboardShortcuts = (shortcuts, enabled = true) => {
     if (!enabled) return;
 
     const handleKeyDown = (event) => {
-      // Build key combination string
+      // Build key combination string from pressed keys
       const keys = [];
       if (event.ctrlKey) keys.push('ctrl');
       if (event.altKey) keys.push('alt');
@@ -32,10 +35,9 @@ export const useKeyboardShortcuts = (shortcuts, enabled = true) => {
       
       const combination = keys.join('+');
       
-      // Check if this combination has a handler
+      // Execute handler if combination matches
       const handler = shortcuts[combination];
       if (handler) {
-        // Prevent default browser behavior
         event.preventDefault();
         event.stopPropagation();
         handler(event);
@@ -48,7 +50,7 @@ export const useKeyboardShortcuts = (shortcuts, enabled = true) => {
 };
 
 /**
- * Common keyboard shortcuts
+ * Common keyboard shortcut constants
  */
 export const SHORTCUTS = {
   SEARCH: 'ctrl+k',

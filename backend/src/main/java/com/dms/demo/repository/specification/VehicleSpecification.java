@@ -1,8 +1,12 @@
 package com.dms.demo.repository.specification;
 
 import com.dms.demo.dto.filter.VehicleFilterDTO;
+import com.dms.demo.entity.Booking;
 import com.dms.demo.entity.Vehicle;
+import com.dms.demo.enums.BookingStatus;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
 import org.springframework.data.jpa.domain.Specification;
 import lombok.extern.slf4j.Slf4j;
 
@@ -160,11 +164,40 @@ public class VehicleSpecification {
                     criteriaBuilder.lower(root.get("engineNumber")), 
                     searchPattern
                 );
+                Predicate colorPredicate = criteriaBuilder.like(
+                    criteriaBuilder.lower(root.get("color")), 
+                    searchPattern
+                );
+                Predicate modelNamePredicate = criteriaBuilder.like(
+                    criteriaBuilder.lower(root.get("variant").get("model").get("modelName")), 
+                    searchPattern
+                );
+                Predicate variantNamePredicate = criteriaBuilder.like(
+                    criteriaBuilder.lower(root.get("variant").get("variantName")), 
+                    searchPattern
+                );
                 predicates.add(criteriaBuilder.or(
                     vinPredicate, 
                     chassisPredicate, 
-                    enginePredicate
+                    enginePredicate,
+                    colorPredicate,
+                    modelNamePredicate,
+                    variantNamePredicate
                 ));
+            }
+
+            if (filter.getExcludeBooked() != null && filter.getExcludeBooked()) {
+                log.info("Adding excludeBooked filter");
+                Subquery<Integer> bookingSubquery = query.subquery(Integer.class);
+                Root<Booking> bookingRoot = bookingSubquery.from(Booking.class);
+                bookingSubquery.select(criteriaBuilder.literal(1));
+                bookingSubquery.where(
+                    criteriaBuilder.and(
+                        criteriaBuilder.equal(bookingRoot.get("vehicle").get("vehicleId"), root.get("vehicleId")),
+                        bookingRoot.get("status").in(List.of(BookingStatus.PENDING, BookingStatus.CONFIRMED))
+                    )
+                );
+                predicates.add(criteriaBuilder.not(criteriaBuilder.exists(bookingSubquery)));
             }
 
             log.info("Total predicates added: {}", predicates.size());

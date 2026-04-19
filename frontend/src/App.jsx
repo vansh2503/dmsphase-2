@@ -1,3 +1,7 @@
+/**
+ * Main Application Component
+ * Configures routing, authentication, and data fetching for the DMS application
+ */
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext';
@@ -17,16 +21,22 @@ import Reports from './pages/Reports';
 import AdminSettings from './pages/AdminSettings';
 import Unauthorized from './pages/Unauthorized';
 
+// Configure React Query client with default options for data fetching
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-      staleTime: 5 * 60 * 1000,
+      refetchOnWindowFocus: false, // Don't refetch when window regains focus
+      retry: 1, // Retry failed requests once
+      staleTime: 5 * 60 * 1000, // Consider data fresh for 5 minutes
     },
   },
 });
 
+/**
+ * App Component
+ * Sets up application providers and routing structure
+ * @returns {JSX.Element} The complete application with routing
+ */
 function App() {
   return (
     <QueryClientProvider client={queryClient}>

@@ -1,9 +1,15 @@
+/**
+ * Layout Component
+ * Main application layout with sidebar, top bar, and content area
+ * Handles responsive sidebar toggle and displays user information
+ */
 import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import Sidebar from './Sidebar';
 import { useAuth } from '../context/AuthContext';
 
+// Page title mapping for different routes
 const PAGE_TITLES = {
   '/dashboard': 'Dashboard',
   '/inventory': 'Vehicle Inventory',
@@ -17,12 +23,21 @@ const PAGE_TITLES = {
   '/admin': 'Admin Settings',
 };
 
+/**
+ * Layout Component
+ * @returns {JSX.Element} Application layout with navigation
+ */
 const Layout = () => {
   const { user } = useAuth();
   const location = useLocation();
   const pageTitle = PAGE_TITLES[location.pathname] || 'Hyundai DMS';
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  /**
+   * Get CSS class for role badge based on user role
+   * @param {string} role - User role
+   * @returns {string} CSS class name
+   */
   const getRoleBadgeClass = (role) => {
     switch (role) {
       case 'SUPER_ADMIN':    return 'badge badge-purple';
@@ -33,12 +48,17 @@ const Layout = () => {
     }
   };
 
+  /**
+   * Format role string for display (e.g., "SUPER_ADMIN" -> "Super Admin")
+   * @param {string} role - Raw role string
+   * @returns {string} Formatted role string
+   */
   const formatRole = (role) =>
     role?.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) || 'User';
 
   return (
     <div className="flex min-h-screen">
-      {/* Mobile overlay */}
+      {/* Mobile overlay - closes sidebar when clicked */}
       {sidebarOpen && (
         <div
           className="sidebar-overlay"
@@ -52,7 +72,7 @@ const Layout = () => {
         {/* Top Bar */}
         <header className="app-topbar">
           <div className="flex items-center gap-3">
-            {/* Mobile menu toggle */}
+            {/* Mobile menu toggle button */}
             <button
               className="btn btn-ghost btn-icon sidebar-toggle"
               onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -64,6 +84,7 @@ const Layout = () => {
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Current date display */}
             <div className="text-right hidden sm:block">
               <p className="text-xs text-gray-500">
                 {new Date().toLocaleDateString('en-IN', {
@@ -75,6 +96,7 @@ const Layout = () => {
               </p>
             </div>
             <div className="h-5 w-px bg-gray-200" />
+            {/* User profile section */}
             <div className="flex items-center gap-2">
               <div
                 className="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0"
@@ -94,7 +116,7 @@ const Layout = () => {
           </div>
         </header>
 
-        {/* Page Content */}
+        {/* Page Content - renders child routes */}
         <main className="app-content">
           <Outlet />
         </main>

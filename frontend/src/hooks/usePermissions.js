@@ -1,7 +1,12 @@
+/**
+ * Permissions Hook
+ * Manages role-based access control throughout the application
+ */
 import { useAuth } from '../context/AuthContext';
 
 /**
  * Permission definitions for each role
+ * Defines what actions each role can perform in the system
  */
 const PERMISSIONS = {
   SUPER_ADMIN: {
@@ -102,46 +107,12 @@ const PERMISSIONS = {
     canViewAdminSettings: false,
     canManageUsers: false,
     canManageDealerships: false
-  },
-  SENIOR_OFFICIAL: {
-    canViewDashboard: true,
-    canViewInventory: false,
-    canAddVehicle: false,
-    canEditVehicle: false,
-    canDeleteVehicle: false,
-    canViewBookings: false,
-    canCreateBooking: false,
-    canEditBooking: false,
-    canCancelBooking: false,
-    canViewTestDrives: false,
-    canScheduleTestDrive: false,
-    canViewCustomers: false,
-    canAddCustomer: false,
-    canEditCustomer: false,
-    canDeleteCustomer: false,
-    canViewExchange: false,
-    canCreateExchange: false,
-    canApproveExchange: false,
-    canViewAccessories: false,
-    canAddAccessory: false,
-    canEditAccessory: false,
-    canDeleteAccessory: false,
-    canViewVariants: false,
-    canAddVariant: false,
-    canEditVariant: false,
-    canDeleteVariant: false,
-    canViewReports: true,
-    canExportReports: true,
-    canViewAdminSettings: false,
-    canManageUsers: false,
-    canManageDealerships: false
   }
 };
 
 /**
  * Hook for checking user permissions based on role
- * 
- * @returns {Object} - Permission check functions and user role
+ * @returns {Object} Permission check functions and user role information
  */
 export const usePermissions = () => {
   const { user } = useAuth();
@@ -152,7 +123,7 @@ export const usePermissions = () => {
   /**
    * Check if user has a specific permission
    * @param {string} permission - Permission key (e.g., 'canAddVehicle')
-   * @returns {boolean}
+   * @returns {boolean} True if user has the permission
    */
   const can = (permission) => {
     return permissions[permission] === true;
@@ -161,7 +132,7 @@ export const usePermissions = () => {
   /**
    * Check if user has any of the specified permissions
    * @param {string[]} permissionList - Array of permission keys
-   * @returns {boolean}
+   * @returns {boolean} True if user has at least one permission
    */
   const canAny = (permissionList) => {
     return permissionList.some(permission => permissions[permission] === true);
@@ -170,7 +141,7 @@ export const usePermissions = () => {
   /**
    * Check if user has all of the specified permissions
    * @param {string[]} permissionList - Array of permission keys
-   * @returns {boolean}
+   * @returns {boolean} True if user has all permissions
    */
   const canAll = (permissionList) => {
     return permissionList.every(permission => permissions[permission] === true);

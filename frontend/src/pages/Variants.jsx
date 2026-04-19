@@ -22,6 +22,7 @@ const Variants = () => {
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [isEdit, setIsEdit] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
   const [showFilters, setShowFilters] = useState(false);
 
   // Pagination state
@@ -107,6 +108,7 @@ const Variants = () => {
   };
 
   const handleDelete = (v) => {
+    setDeleteError('');
     setSelectedVariant(v);
     setShowDeleteModal(true);
   };
@@ -115,14 +117,18 @@ const Variants = () => {
     if (!selectedVariant) return;
     
     setIsDeleting(true);
+    setDeleteError('');
     try {
-      await variantService.deleteVariant(selectedVariant.variantId);
-      alert('Variant deleted successfully');
+      await variantService.deleteVariant(selectedVariant.id || selectedVariant.variantId);
       setShowDeleteModal(false);
       setSelectedVariant(null);
       refetch();
     } catch (error) {
-      alert(error.response?.data?.message || 'Failed to delete variant');
+      if (error.response?.status === 409) {
+        setDeleteError('This variant cannot be deleted because it is linked to existing vehicles or bookings.');
+      } else {
+        setDeleteError(error.response?.data?.message || 'Failed to delete variant');
+      }
     } finally {
       setIsDeleting(false);
     }
@@ -260,8 +266,8 @@ const Variants = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {paginatedData.content.map((v) => (
-                    <tr key={v.variantId}>
+                  {paginatedData.content.map((v, index) => (
+                    <tr key={v.id || index}>
                       <td className="td-primary">{v.model}</td>
                       <td className="hidden md:table-cell">{v.variantName}</td>
                       <td className="hidden lg:table-cell" style={{ fontFamily: 'monospace', fontSize: '0.75rem' }}>
@@ -363,6 +369,22 @@ const Variants = () => {
         size="sm"
       >
         <div className="py-4">
+          {deleteError && (
+            <div className="mb-4 bg-red-50 border-l-4 border-red-500 p-4">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <svg className="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="ml-3">
+                  <p className="text-sm text-red-700">
+                    {deleteError}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
           <p className="text-gray-700 mb-4">
             Are you sure you want to delete the variant <strong>{selectedVariant?.variantName}</strong>?
           </p>

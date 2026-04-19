@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
+import com.dms.demo.dto.filter.VehicleFilterDTO;
 import com.dms.demo.dto.request.VehicleRequest;
 import com.dms.demo.dto.response.ApiResponse;
 import com.dms.demo.dto.response.PagedResponse;
@@ -55,67 +55,43 @@ public class VehicleController {
     }
 
     /**
-     * GET /api/vehicles                                    â†’ all vehicles (existing)
-     * GET /api/vehicles?dealershipId=1&status=IN_SHOWROOM  â†’ filtered list (existing)
-     * GET /api/vehicles?page=0&size=20                     â†’ paginated, sorted by sellingPrice asc
-     * GET /api/vehicles?page=0&size=20&sort=color&dir=desc â†’ paginated, sorted by color desc
+     * GET /api/vehicles â†’ all vehicles (existing)
+     * GET /api/vehicles?dealershipId=1&status=IN_SHOWROOM â†’ filtered list
+     * (existing)
+     * GET /api/vehicles?page=0&size=20 â†’ paginated, sorted by sellingPrice asc
+     * GET /api/vehicles?page=0&size=20&sort=color&dir=desc â†’ paginated, sorted by
+     * color desc
      */
     @GetMapping
     public ResponseEntity<?> getAll(
+            @RequestParam(required = false) String search,
             @RequestParam(required = false) Long dealershipId,
             @RequestParam(required = false) VehicleStatus status,
             @RequestParam(required = false) String color,
             @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Boolean excludeBooked,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false, defaultValue = "20") int size,
             @RequestParam(required = false, defaultValue = "sellingPrice") String sort,
             @RequestParam(required = false, defaultValue = "asc") String dir) {
 
+        VehicleFilterDTO filter = new VehicleFilterDTO();
+        filter.setSearch(search);
+        filter.setDealershipId(dealershipId);
+        filter.setStatus(status);
+        filter.setColor(color);
+        filter.setManufacturingYear(year);
+        filter.setExcludeBooked(excludeBooked);
+
         // Paginated path
         if (page != null) {
             Sort.Direction direction = "desc".equalsIgnoreCase(dir) ? Sort.Direction.DESC : Sort.Direction.ASC;
             Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sort));
-
-            Page<Vehicle> vehiclePage;
-            if (dealershipId != null && status != null) {
-                vehiclePage = vehicleRepository.findByDealershipDealershipIdAndStatus(dealershipId, status, pageable);
-            } else if (dealershipId != null) {
-                vehiclePage = vehicleRepository.findByDealershipDealershipId(dealershipId, pageable);
-            } else if (status != null) {
-                vehiclePage = vehicleRepository.findByStatus(status, pageable);
-            } else {
-                vehiclePage = vehicleRepository.findAll(pageable);
-            }
-
-            PagedResponse<VehicleResponse> paged = PagedResponse.of(vehiclePage.map(VehicleMapper::toResponse));
-            return ResponseEntity.ok(ApiResponse.success(paged));
+            return ResponseEntity.ok(ApiResponse.success(vehicleService.findVehiclesWithFilters(filter, pageable)));
         }
 
-        // Legacy flat-list path (keeps existing frontend working)
-        List<Vehicle> vehicles;
-        if (dealershipId != null && status != null) {
-            vehicles = vehicleRepository.findByDealershipDealershipIdAndStatus(dealershipId, status);
-        } else if (dealershipId != null) {
-            vehicles = vehicleRepository.findByDealershipDealershipId(dealershipId);
-        } else {
-            vehicles = vehicleRepository.findAll();
-        }
-
-        if (color != null) {
-            vehicles = vehicles.stream()
-                    .filter(v -> v.getColor().equalsIgnoreCase(color))
-                    .collect(Collectors.toList());
-        }
-        if (year != null) {
-            vehicles = vehicles.stream()
-                    .filter(v -> v.getManufacturingYear().equals(year))
-                    .collect(Collectors.toList());
-        }
-
-        List<VehicleResponse> responses = vehicles.stream()
-                .map(VehicleMapper::toResponse)
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(ApiResponse.success(responses));
+        // Flat-list path
+        return ResponseEntity.ok(ApiResponse.success(vehicleService.findVehiclesWithFilters(filter)));
     }
 
     @GetMapping("/dealership/{dealershipId}")
@@ -157,8 +133,7 @@ public class VehicleController {
                         stockyard.getStockyardName(),
                         stockyard.getLocation(),
                         vehicleList.size(),
-                        vehicleResponses
-                ));
+                        vehicleResponses));
             }
         });
 

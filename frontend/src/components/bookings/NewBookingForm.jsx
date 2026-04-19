@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -12,14 +12,10 @@ import FormLoadingOverlay from '../ui/FormLoadingOverlay';
 import FormToast from '../ui/FormToast';
 import SearchableSelect from '../ui/SearchableSelect';
 import FormField from '../FormField';
-import Modal from '../Modal';
-import AddCustomerForm from '../customer/AddCustomerForm';
 
 const NewBookingForm = ({ onSuccess, onCancel }) => {
   const { toast, showSuccess, showError, clearToast } = useFormToast();
   const queryClient = useQueryClient();
-  const [showAddCustomerModal, setShowAddCustomerModal] = useState(false);
-  const [newlyCreatedCustomer, setNewlyCreatedCustomer] = useState(null);
 
   const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm({
     resolver: zodResolver(BookingSchema),
@@ -45,42 +41,18 @@ const NewBookingForm = ({ onSuccess, onCancel }) => {
     mutation.mutate({
       customerId: Number(data.customerId),
       vehicleId: Number(data.vehicleId),
+      variantId: Number(data.variantId),
+      dealershipId: 1,
+      salesExecutiveId: 1,
       bookingAmount: Number(data.bookingAmount),
+      totalAmount: Number(data.totalAmount || data.bookingAmount * 10), // Provide totalAmount fallback
+      bookingDate: new Date().toISOString().split('T')[0], // Current date
       expectedDeliveryDate: data.expectedDeliveryDate,
+      paymentMode: "Bank Transfer", // Default payment mode
     });
   };
 
-  const handleCustomerCreated = (apiResponse) => {
-    // customerService.createCustomer returns response.data (the full ApiResponse)
-    // ApiResponse structure: { success: true, data: CustomerResponse, message: "..." }
-    const customer = apiResponse?.data;
 
-    if (!customer?.customerId) {
-      showError('Customer creation failed — no data returned');
-      return;
-    }
-
-    // Normalize the customer object for display in SearchableSelect
-    const normalizedCustomer = {
-      ...customer,
-      fullName: customer.fullName || `${customer.firstName} ${customer.lastName}`.trim(),
-      id: customer.customerId,
-    };
-
-    // 1. Set the customer in the dropdown
-    setNewlyCreatedCustomer(normalizedCustomer);
-
-    // 2. Set the form field value
-    setValue('customerId', customer.customerId);
-
-    // 3. Invalidate ALL customer queries so Customers page refreshes
-    // Customers page uses key: ['customers', searchTerm, filters]
-    // Passing just ['customers'] invalidates all queries that START with that key
-    queryClient.invalidateQueries({ queryKey: ['customers'] });
-
-    // 4. Close the modal
-    setShowAddCustomerModal(false);
-  };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -95,7 +67,6 @@ const NewBookingForm = ({ onSuccess, onCancel }) => {
         queryFn={(search) => customerService.getAllCustomers(search)}
         onSelect={(customer) => {
           setValue('customerId', customer ? (customer.customerId || customer.id) : '');
-          setNewlyCreatedCustomer(null); // Clear if user selects different customer
         }}
         renderItem={(c) => (
           <>
@@ -106,9 +77,6 @@ const NewBookingForm = ({ onSuccess, onCancel }) => {
         renderSelected={(c) => `${c.fullName || c.name} — ${c.phone}`}
         placeholder="Search by name, phone or email..."
         error={!selectedCustomerId && errors.customerId?.message}
-        onAddNew={() => setShowAddCustomerModal(true)}
-        addNewLabel="+ Add New Customer"
-        preselectedItem={newlyCreatedCustomer}
       />
 
       {/* Vehicle Search */}
@@ -116,11 +84,13 @@ const NewBookingForm = ({ onSuccess, onCancel }) => {
         label="Vehicle"
         required
         queryKey="vehicles-search"
-        queryFn={(search) => vehicleService.getAllVehicles({ search, status: 'IN_SHOWROOM' })}
+        queryFn={(search) => vehicleService.getAllVehicles({ search, status: 'IN_SHOWROOM', excludeBooked: true })}
         onSelect={(vehicle) => {
           setValue('vehicleId', vehicle ? vehicle.id : '');
           if (vehicle) {
             setValue('bookingAmount', Math.round(vehicle.price * 0.1));
+            setValue('variantId', vehicle.variantId);
+            setValue('totalAmount', vehicle.price);
           }
         }}
         renderItem={(v) => (
@@ -163,19 +133,6 @@ const NewBookingForm = ({ onSuccess, onCancel }) => {
           {mutation.isPending ? 'Creating...' : 'Create Booking'}
         </button>
       </div>
-
-      {/* Add Customer Modal */}
-      <Modal 
-        isOpen={showAddCustomerModal} 
-        onClose={() => setShowAddCustomerModal(false)} 
-        title="Add New Customer" 
-        size="lg"
-      >
-        <AddCustomerForm
-          onSuccess={handleCustomerCreated}
-          onCancel={() => setShowAddCustomerModal(false)}
-        />
-      </Modal>
     </form>
   );
 };

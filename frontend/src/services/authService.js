@@ -1,3 +1,8 @@
+/**
+ * Authentication Service
+ * Handles user login, registration, and authentication with backend API
+ * Supports mock authentication for testing without backend
+ */
 import axiosInstance from '../utils/axiosConfig';
 
 // Mock users for testing without backend
@@ -34,6 +39,12 @@ const mockUsers = [
 const useMockAuth = import.meta.env.VITE_USE_MOCK_DATA === 'true';
 
 export const authService = {
+  /**
+   * Authenticate user with email and password
+   * @param {string} email - User email
+   * @param {string} password - User password
+   * @returns {Promise<Object>} Authentication response with token and user data
+   */
   login: async (email, password) => {
     if (useMockAuth) {
       // Mock login - simulate API delay
@@ -64,7 +75,7 @@ export const authService = {
     const response = await axiosInstance.post('/auth/login', loginData);
     const data = response.data;
     
-    // Backend returns { token, username, role, userId, dealershipId, fullName }
+    // Transform backend response to frontend format
     if (data.token) {
       return { 
         success: true, 
@@ -84,6 +95,16 @@ export const authService = {
     return data;
   },
 
+  /**
+   * Register new user account
+   * @param {Object} userData - User registration data
+   * @param {string} userData.email - User email
+   * @param {string} userData.password - User password
+   * @param {string} userData.name - User full name
+   * @param {string} userData.phone - User phone number
+   * @param {string} userData.role - User role
+   * @returns {Promise<Object>} Registration response with token and user data
+   */
   register: async (userData) => {
     if (useMockAuth) {
       await new Promise(resolve => setTimeout(resolve, 500));
@@ -108,15 +129,12 @@ export const authService = {
       fullName: userData.name, // Backend expects 'fullName', not 'name'
       phone: userData.phone,
       role: userData.role,
-      // Backend expects dealershipId (Long), not dealershipName
-      // For now, we'll omit it - backend will handle null dealershipId
-      // In production, you'd need to resolve dealershipName to dealershipId first
     };
     
     const response = await axiosInstance.post('/auth/register', backendData);
     const data = response.data;
     
-    // Backend returns { token, username, role }, transform to { token, user }
+    // Transform backend response to frontend format
     if (data.token) {
       return { 
         success: true, 
@@ -133,6 +151,10 @@ export const authService = {
     return data;
   },
 
+  /**
+   * Get current authenticated user information
+   * @returns {Promise<Object>} Current user data
+   */
   getCurrentUser: async () => {
     if (useMockAuth) {
       const storedUser = localStorage.getItem('user');

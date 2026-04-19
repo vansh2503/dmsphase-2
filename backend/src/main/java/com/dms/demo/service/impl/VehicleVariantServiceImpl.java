@@ -145,8 +145,7 @@ public class VehicleVariantServiceImpl implements VehicleVariantService {
         log.info("Deleting vehicle variant: id={}", id);
         VehicleVariant variant = variantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicle variant not found"));
-        variant.setIsActive(false);
-        variantRepository.save(variant);
+        variantRepository.delete(variant);
         log.info("Vehicle variant deleted successfully: id={}", id);
     }
 

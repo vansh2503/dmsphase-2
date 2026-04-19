@@ -1,3 +1,8 @@
+/**
+ * Sidebar Component
+ * Navigation sidebar with role-based menu items and logout functionality
+ * Responsive design with mobile overlay support
+ */
 import { Link, useLocation } from 'react-router-dom';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -16,8 +21,9 @@ import {
   Layers,
 } from 'lucide-react';
 
+// Menu items with role-based access control
 const menuItems = [
-  { path: '/dashboard',  label: 'Dashboard',      icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE', 'SENIOR_OFFICIAL'] },
+  { path: '/dashboard',  label: 'Dashboard',      icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
   { path: '/inventory',  label: 'Inventory',       icon: Car,             roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
   { path: '/bookings',   label: 'Bookings',        icon: BookOpen,        roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
   { path: '/test-drives',label: 'Test Drives',     icon: TestTube,        roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
@@ -25,21 +31,39 @@ const menuItems = [
   { path: '/exchange',   label: 'Exchange',        icon: RefreshCw,       roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
   { path: '/accessories',label: 'Accessories',     icon: Package,         roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
   { path: '/variants',   label: 'Variants',        icon: Layers,          roles: ['SUPER_ADMIN', 'DEALER_MANAGER'] },
-  { path: '/reports',    label: 'Sales Reports',   icon: BarChart3,       roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SENIOR_OFFICIAL'] },
+  { path: '/reports',    label: 'Sales Reports',   icon: BarChart3,       roles: ['SUPER_ADMIN', 'DEALER_MANAGER'] },
   { path: '/admin',      label: 'Admin Settings',  icon: Settings,        roles: ['SUPER_ADMIN'] },
 ];
 
+/**
+ * Sidebar Component
+ * @param {Object} props - Component props
+ * @param {boolean} props.open - Sidebar open state (for mobile)
+ * @param {Function} props.onClose - Callback to close sidebar
+ * @returns {JSX.Element} Sidebar navigation
+ */
 const Sidebar = ({ open, onClose }) => {
   const location = useLocation();
   const { user, logout } = useAuth();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
+  /**
+   * Check if current path matches the menu item
+   * @param {string} path - Menu item path
+   * @returns {boolean} True if path is active
+   */
   const isActive = (path) => location.pathname === path;
 
+  // Filter menu items based on user role
   const filteredItems = menuItems.filter((item) =>
     item.roles.includes(user?.role)
   );
 
+  /**
+   * Format role string for display
+   * @param {string} role - Raw role string
+   * @returns {string} Formatted role string
+   */
   const formatRole = (role) =>
     role?.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) || 'User';
 

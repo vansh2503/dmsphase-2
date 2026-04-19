@@ -162,6 +162,12 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error(ex.getMessage(), "DUPLICATE_BOOKING"));
     }
 
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<ApiResponse<Object>> handleDataIntegrityViolation(org.springframework.dao.DataIntegrityViolationException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiResponse.error("Cannot delete this record because it is referenced by other records in the system (e.g., associated bookings or transactions).", "DATA_INTEGRITY_VIOLATION"));
+    }
+
     // ── 500 ──────────────────────────────────────────────────────────────────
 
     @ExceptionHandler(Exception.class)

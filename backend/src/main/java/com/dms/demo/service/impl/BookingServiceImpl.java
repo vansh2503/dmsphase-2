@@ -89,8 +89,12 @@ public class BookingServiceImpl implements BookingService {
             );
             
             if (!existingBookings.isEmpty()) {
-                log.warn("Vehicle booking failed - vehicle already has active booking: vehicleId={}", vehicle.getVehicleId());
-                throw new BadRequestException("Vehicle already has an active booking");
+                String bookingNumbers = existingBookings.stream()
+                        .map(Booking::getBookingNumber)
+                        .collect(Collectors.joining(", "));
+                log.warn("Vehicle booking failed - vehicle already has active booking: vehicleId={}, bookings={}", 
+                        vehicle.getVehicleId(), bookingNumbers);
+                throw new BadRequestException("Vehicle already has an active booking: " + bookingNumbers);
             }
 
             vehicle.setStatus(VehicleStatus.BOOKED);

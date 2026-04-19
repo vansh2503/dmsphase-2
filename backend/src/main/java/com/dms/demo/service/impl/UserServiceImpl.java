@@ -78,9 +78,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void deleteUser(Long id) {
         User user = findById(id);
-        // Soft delete - preserve data integrity by marking as inactive
-        user.setIsActive(false);
-        userRepository.save(user);
+        userRepository.delete(user);
     }
     
     @Override

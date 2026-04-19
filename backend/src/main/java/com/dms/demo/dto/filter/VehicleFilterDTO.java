@@ -27,4 +27,5 @@ public class VehicleFilterDTO {
     private LocalDate toDate; // Arrival date to
     private String search; // VIN, chassis, engine number
     private Long stockyardId;
+    private Boolean excludeBooked;
 }
