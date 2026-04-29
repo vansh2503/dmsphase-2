@@ -12,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -69,30 +70,28 @@ public class CustomerController {
             @RequestParam(required = false, defaultValue = "firstName") String sort,
             @RequestParam(required = false, defaultValue = "asc") String dir) {
 
-        // If any filter is provided, use filter method
-        if (city != null || customerType != null || fromDate != null || toDate != null) {
+        // Normalise empty string to null so JPQL IS NULL checks work correctly
+        String effectiveSearch = (search == null || search.trim().isEmpty()) ? null : search.trim();
+
+        // If any filter or search is provided, always use the filter method.
+        // This avoids the searchByKeyword() path which does LIKE on encrypted
+        // phone/email columns and never matches.
+        if (effectiveSearch != null || city != null || customerType != null
+                || fromDate != null || toDate != null) {
             List<CustomerResponse> filtered = customerService.getCustomersWithFilters(
-                search.isEmpty() ? null : search, 
-                city, 
-                customerType, 
-                fromDate, 
-                toDate
-            );
+                effectiveSearch, city, customerType, fromDate, toDate);
             return ResponseEntity.ok(ApiResponse.success(filtered));
         }
 
-        // If page param is present, return paginated response
+        // If page param is present, return paginated response (no search)
         if (page != null) {
             Sort.Direction direction = "desc".equalsIgnoreCase(dir) ? Sort.Direction.DESC : Sort.Direction.ASC;
             Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sort));
-            PagedResponse<CustomerResponse> paged = customerService.getAllCustomersPaged(search, pageable);
+            PagedResponse<CustomerResponse> paged = customerService.getAllCustomersPaged(null, pageable);
             return ResponseEntity.ok(ApiResponse.success(paged));
         }
 
-        // Legacy: return flat list (keeps existing frontend working)
-        if (search != null && !search.trim().isEmpty()) {
-            return ResponseEntity.ok(ApiResponse.success(customerService.searchCustomers(search)));
-        }
+        // No filters, no search, no pagination — return full active list
         return ResponseEntity.ok(ApiResponse.success(customerService.getAllCustomers()));
     }
 
@@ -130,5 +129,67 @@ public class CustomerController {
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<List<CustomerResponse>> importFromCsv(@RequestParam("file") MultipartFile file) {
         return ResponseEntity.ok(customerService.importCustomersFromCsv(file));
+    }
+
+    /**
+     * PATCH /api/customers/{id}/phone
+     * Updates only the phone number of a customer (used by inline edit in the table).
+     */
+    @PatchMapping("/{id}/phone")
+    public ResponseEntity<ApiResponse<CustomerResponse>> updatePhone(
+            @PathVariable Long id,
+            @RequestBody java.util.Map<String, String> body) {
+        String phone = body.get("phone");
+        if (phone == null || phone.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error("Phone number is required", "BAD_REQUEST"));
+        }
+        CustomerResponse existing = customerService.getCustomerById(id);
+        com.dms.demo.dto.request.CustomerRequest req = buildPatchRequest(existing);
+        req.setPhone(phone);
+        return ResponseEntity.ok(ApiResponse.success(customerService.updateCustomer(id, req)));
+    }
+
+    /**
+     * PATCH /api/customers/{id}/email
+     * Updates only the email of a customer (used by inline edit in the table).
+     */
+    @PatchMapping("/{id}/email")
+    public ResponseEntity<ApiResponse<CustomerResponse>> updateEmail(
+            @PathVariable Long id,
+            @RequestBody java.util.Map<String, String> body) {
+        String email = body.get("email");
+        if (email == null || email.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error("Email is required", "BAD_REQUEST"));
+        }
+        CustomerResponse existing = customerService.getCustomerById(id);
+        com.dms.demo.dto.request.CustomerRequest req = buildPatchRequest(existing);
+        req.setEmail(email);
+        return ResponseEntity.ok(ApiResponse.success(customerService.updateCustomer(id, req)));
+    }
+
+    /** Builds a CustomerRequest from an existing CustomerResponse for partial updates. */
+    private com.dms.demo.dto.request.CustomerRequest buildPatchRequest(CustomerResponse c) {
+        com.dms.demo.dto.request.CustomerRequest req = new com.dms.demo.dto.request.CustomerRequest();
+        req.setFirstName(c.getFirstName());
+        req.setLastName(c.getLastName());
+        req.setEmail(c.getEmail());
+        req.setPhone(c.getPhone());
+        req.setAlternatePhone(c.getAlternatePhone());
+        req.setAddress(c.getAddress());
+        req.setCity(c.getCity());
+        req.setState(c.getState());
+        req.setPincode(c.getPincode());
+        req.setDateOfBirth(c.getDateOfBirth());
+        req.setAnniversaryDate(c.getAnniversaryDate());
+        req.setPanNumber(c.getPanNumber());
+        req.setAadharNumber(c.getAadharNumber());
+        req.setDrivingLicense(c.getDrivingLicense());
+        req.setCustomerType(c.getCustomerType());
+        req.setLoyaltyPoints(c.getLoyaltyPoints());
+        req.setReferredBy(c.getReferredBy());
+        req.setNotes(c.getNotes());
+        return req;
     }
 }

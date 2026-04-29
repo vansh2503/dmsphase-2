@@ -1,5 +1,6 @@
 package com.dms.demo.service.impl;
 
+import com.dms.demo.config.CacheConfig;
 import com.dms.demo.dto.request.AccessoryRequest;
 import com.dms.demo.dto.response.AccessoryResponse;
 import com.dms.demo.entity.Accessory;
@@ -27,7 +28,7 @@ public class AccessoryServiceImpl implements AccessoryService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "accessories", allEntries = true)
+    @CacheEvict(value = CacheConfig.ACCESSORIES, allEntries = true)
     public AccessoryResponse createAccessory(AccessoryRequest request) {
         log.info("Creating accessory: {}", request.getAccessoryCode());
         
@@ -50,7 +51,7 @@ public class AccessoryServiceImpl implements AccessoryService {
     }
 
     @Override
-    @Cacheable(value = "accessories", key = "#id")
+    @Cacheable(value = CacheConfig.ACCESSORIES, key = "#id")
     public AccessoryResponse getAccessoryById(Long id) {
         log.debug("Fetching accessory by id: {}", id);
         Accessory accessory = accessoryRepository.findById(id)
@@ -59,7 +60,7 @@ public class AccessoryServiceImpl implements AccessoryService {
     }
 
     @Override
-    @Cacheable(value = "accessories", key = "'all'")
+    @Cacheable(value = CacheConfig.ACCESSORIES, key = "'all'")
     public List<AccessoryResponse> getAllAccessories() {
         log.debug("Fetching all active accessories");
         return accessoryRepository.findByIsActiveTrue().stream()
@@ -85,7 +86,7 @@ public class AccessoryServiceImpl implements AccessoryService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "accessories", allEntries = true)
+    @CacheEvict(value = CacheConfig.ACCESSORIES, allEntries = true)
     public AccessoryResponse updateAccessory(Long id, AccessoryRequest request) {
         log.info("Updating accessory: id={}", id);
         Accessory accessory = accessoryRepository.findById(id)
@@ -103,7 +104,7 @@ public class AccessoryServiceImpl implements AccessoryService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "accessories", allEntries = true)
+    @CacheEvict(value = CacheConfig.ACCESSORIES, allEntries = true)
     public void deleteAccessory(Long id) {
         log.info("Deleting accessory: id={}", id);
         Accessory accessory = accessoryRepository.findById(id)

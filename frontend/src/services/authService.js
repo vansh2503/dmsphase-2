@@ -40,59 +40,112 @@ const useMockAuth = import.meta.env.VITE_USE_MOCK_DATA === 'true';
 
 export const authService = {
   /**
-   * Authenticate user with email and password
-   * @param {string} email - User email
-   * @param {string} password - User password
-   * @returns {Promise<Object>} Authentication response with token and user data
+   * Authenticate user with email and password.
+   * Returns either a full AuthResponse (no MFA) or a LoginInitResponse (MFA required).
    */
   login: async (email, password) => {
     if (useMockAuth) {
-      // Mock login - simulate API delay
       await new Promise(resolve => setTimeout(resolve, 500));
-      
       const user = mockUsers.find(u => u.email === email && u.password === password);
-      
       if (user) {
         const { password: _, ...userWithoutPassword } = user;
         return {
           success: true,
-          data: {
-            token: 'mock-jwt-token-' + Date.now(),
-            user: userWithoutPassword
-          }
+          mfaRequired: false,
+          data: { token: 'mock-jwt-token-' + Date.now(), user: userWithoutPassword }
         };
       } else {
         throw new Error('Invalid credentials');
       }
     }
-    
-    // Backend expects 'usernameOrEmail' field, not 'email'
-    const loginData = { 
-      usernameOrEmail: email, 
-      password 
-    };
-    
-    const response = await axiosInstance.post('/auth/login', loginData);
+
+    const response = await axiosInstance.post('/auth/login', {
+      usernameOrEmail: email,
+      password
+    });
     const data = response.data;
-    
-    // Transform backend response to frontend format
+
+    // MFA required — backend returns { mfaRequired: true, sessionToken: "..." }
+    if (data.mfaRequired) {
+      return { success: true, mfaRequired: true, sessionToken: data.sessionToken };
+    }
+
+    // No MFA — backend returns JWT directly
     if (data.token) {
-      return { 
-        success: true, 
-        data: { 
-          token: data.token, 
-          user: { 
+      return {
+        success: true,
+        mfaRequired: false,
+        data: {
+          token: data.token,
+          user: {
             userId: data.userId,
-            username: data.username, 
+            username: data.username,
             role: data.role,
             dealershipId: data.dealershipId,
             fullName: data.fullName,
-            email: email // Keep email for display purposes
-          } 
-        } 
+            name: data.fullName,
+            email: email
+          }
+        }
       };
     }
     return data;
+  },
+
+  /**
+   * Step 2 of MFA login — verify the 6-digit TOTP code.
+   * Returns a full AuthResponse with JWT on success.
+   */
+  verifyOtp: async (sessionToken, otpCode) => {
+    const response = await axiosInstance.post('/auth/verify-otp', {
+      sessionToken,
+      otpCode
+    });
+    const data = response.data;
+    if (data.token) {
+      return {
+        success: true,
+        data: {
+          token: data.token,
+          user: {
+            userId: data.userId,
+            username: data.username,
+            role: data.role,
+            dealershipId: data.dealershipId,
+            fullName: data.fullName,
+            name: data.fullName,
+          }
+        }
+      };
+    }
+    return data;
+  },
+
+  /**
+   * Initiate MFA setup — generates secret and QR code for the user.
+   */
+  setupMfa: async (username) => {
+    const response = await axiosInstance.post(`/auth/mfa/setup?username=${encodeURIComponent(username)}`);
+    return response.data;
+  },
+
+  /**
+   * Disable MFA for the user.
+   */
+  disableMfa: async (username) => {
+    const response = await axiosInstance.post(`/auth/mfa/disable?username=${encodeURIComponent(username)}`);
+    return response.data;
+  },
+
+  /**
+   * Logout — blacklists the current JWT on the backend.
+   */
+  logout: async () => {
+    try {
+      await axiosInstance.post('/auth/logout');
+    } catch (_) {
+      // Ignore errors — local state is cleared regardless
+    }
   },
 
   /**

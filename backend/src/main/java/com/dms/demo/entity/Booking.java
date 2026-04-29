@@ -91,4 +91,47 @@ public class Booking {
     @org.springframework.data.annotation.LastModifiedBy
     @Column(name = "updated_by")
     private String updatedBy;
+
+    // ── Optimistic Locking ───────────────────────────────────────────────────
+    /**
+     * JPA @Version field — Hibernate automatically includes this in every UPDATE:
+     *   UPDATE bookings SET ... WHERE booking_id = ? AND version = ?
+     * If the version doesn't match (concurrent edit), throws OptimisticLockException.
+     * Version starts at 0 and increments by 1 on every successful update.
+     */
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version = 0L;
+
+    // ── Transient Fields (computed, never stored in DB) ──────────────────────
+
+    /**
+     * Remaining amount = totalAmount - bookingAmount (deposit paid).
+     * @Transient means Hibernate ignores this field completely.
+     */
+    @jakarta.persistence.Transient
+    public java.math.BigDecimal getRemainingAmount() {
+        if (totalAmount == null || bookingAmount == null) return java.math.BigDecimal.ZERO;
+        return totalAmount.subtract(bookingAmount);
+    }
+
+    /**
+     * True if expected delivery date has passed and booking is not yet COMPLETED.
+     */
+    @jakarta.persistence.Transient
+    public boolean isDeliveryOverdue() {
+        if (expectedDeliveryDate == null) return false;
+        return expectedDeliveryDate.isBefore(java.time.LocalDate.now())
+                && status != BookingStatus.COMPLETED
+                && status != BookingStatus.CANCELLED;
+    }
+
+    /**
+     * Number of days since booking was created.
+     */
+    @jakarta.persistence.Transient
+    public long getDaysSinceBooking() {
+        if (bookingDate == null) return 0;
+        return java.time.temporal.ChronoUnit.DAYS.between(bookingDate, java.time.LocalDate.now());
+    }
 }

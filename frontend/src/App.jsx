@@ -9,6 +9,8 @@ import PrivateRoute from './components/PrivateRoute';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
+import MfaVerify from './pages/MfaVerify';
+import MfaSetup from './pages/MfaSetup';
 import Dashboard from './pages/Dashboard';
 import Inventory from './pages/Inventory';
 import Bookings from './pages/Bookings';
@@ -20,6 +22,8 @@ import Variants from './pages/Variants';
 import Reports from './pages/Reports';
 import AdminSettings from './pages/AdminSettings';
 import Unauthorized from './pages/Unauthorized';
+import AdvancedFeatures from './pages/AdvancedFeatures';
+import CustomerVerification from './pages/CustomerVerification';
 
 // Configure React Query client with default options for data fetching
 const queryClient = new QueryClient({
@@ -45,6 +49,7 @@ function App() {
           <Routes>
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/mfa-verify" element={<MfaVerify />} />
             <Route path="/unauthorized" element={<Unauthorized />} />
             
             <Route path="/" element={<PrivateRoute><Layout /></PrivateRoute>}>
@@ -58,6 +63,9 @@ function App() {
               <Route path="accessories" element={<Accessories />} />
               <Route path="variants" element={<Variants />} />
               <Route path="reports" element={<Reports />} />
+              <Route path="security" element={<MfaSetup />} />
+              <Route path="advanced-features" element={<AdvancedFeatures />} />
+              <Route path="customer-verification" element={<CustomerVerification />} />
               <Route 
                 path="admin" 
                 element={

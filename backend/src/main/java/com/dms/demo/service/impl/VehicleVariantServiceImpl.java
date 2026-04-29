@@ -1,5 +1,6 @@
 package com.dms.demo.service.impl;
 
+import com.dms.demo.config.CacheConfig;
 import com.dms.demo.dto.request.VehicleVariantRequest;
 import com.dms.demo.dto.response.VehicleVariantResponse;
 import com.dms.demo.entity.VehicleModel;
@@ -28,7 +29,7 @@ public class VehicleVariantServiceImpl implements VehicleVariantService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "vehicleVariants", allEntries = true)
+    @CacheEvict(value = CacheConfig.VEHICLE_VARIANTS, allEntries = true)
     public VehicleVariantResponse createVariant(VehicleVariantRequest request) {
         log.info("Creating vehicle variant: {}", request.getVariantCode());
         VehicleModel model = modelRepository.findById(request.getModelId())
@@ -60,7 +61,7 @@ public class VehicleVariantServiceImpl implements VehicleVariantService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "vehicleVariants", allEntries = true)
+    @CacheEvict(value = CacheConfig.VEHICLE_VARIANTS, allEntries = true)
     public VehicleVariantResponse updateVariant(Long id, VehicleVariantRequest request) {
         log.info("Updating vehicle variant: id={}", id);
         VehicleVariant variant = variantRepository.findById(id)
@@ -92,7 +93,7 @@ public class VehicleVariantServiceImpl implements VehicleVariantService {
     }
 
     @Override
-    @Cacheable(value = "vehicleVariants", key = "#id")
+    @Cacheable(value = CacheConfig.VEHICLE_VARIANTS, key = "#id")
     public VehicleVariantResponse getVariantById(Long id) {
         log.debug("Fetching vehicle variant by id: {}", id);
         VehicleVariant variant = variantRepository.findById(id)
@@ -101,7 +102,7 @@ public class VehicleVariantServiceImpl implements VehicleVariantService {
     }
 
     @Override
-    @Cacheable(value = "vehicleVariants", key = "'all'")
+    @Cacheable(value = CacheConfig.VEHICLE_VARIANTS, key = "'all'")
     public List<VehicleVariantResponse> getAllVariants() {
         log.debug("Fetching all vehicle variants");
         return variantRepository.findAll().stream()
@@ -110,7 +111,7 @@ public class VehicleVariantServiceImpl implements VehicleVariantService {
     }
 
     @Override
-    @Cacheable(value = "vehicleVariants", key = "'model-' + #modelId")
+    @Cacheable(value = CacheConfig.VEHICLE_VARIANTS, key = "'model-' + #modelId")
     public List<VehicleVariantResponse> getVariantsByModel(Long modelId) {
         log.debug("Fetching vehicle variants by model: {}", modelId);
         return variantRepository.findByModelModelId(modelId).stream()
@@ -119,7 +120,7 @@ public class VehicleVariantServiceImpl implements VehicleVariantService {
     }
 
     @Override
-    @Cacheable(value = "vehicleVariants", key = "'active'")
+    @Cacheable(value = CacheConfig.VEHICLE_VARIANTS, key = "'active'")
     public List<VehicleVariantResponse> getActiveVariants() {
         log.debug("Fetching active vehicle variants");
         return variantRepository.findByIsActiveTrue().stream()
@@ -140,7 +141,7 @@ public class VehicleVariantServiceImpl implements VehicleVariantService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "vehicleVariants", allEntries = true)
+    @CacheEvict(value = CacheConfig.VEHICLE_VARIANTS, allEntries = true)
     public void deleteVariant(Long id) {
         log.info("Deleting vehicle variant: id={}", id);
         VehicleVariant variant = variantRepository.findById(id)

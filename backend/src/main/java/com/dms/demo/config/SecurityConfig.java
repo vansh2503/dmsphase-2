@@ -85,7 +85,7 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // PUBLIC
+                // PUBLIC — auth endpoints (login, register, logout, MFA setup, OTP verify)
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
 

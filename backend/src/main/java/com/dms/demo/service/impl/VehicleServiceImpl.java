@@ -11,6 +11,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.dms.demo.config.CacheConfig;
 import com.dms.demo.dto.filter.VehicleFilterDTO;
 import com.dms.demo.dto.request.VehicleRequest;
 import com.dms.demo.dto.response.VehicleResponse;
@@ -43,7 +44,7 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "vehicles", allEntries = true)
+    @CacheEvict(value = CacheConfig.VEHICLES, allEntries = true)
     public VehicleResponse addVehicle(VehicleRequest request) {
         log.info("Adding new vehicle: VIN={}", request.getVin());
         
@@ -87,7 +88,7 @@ public class VehicleServiceImpl implements VehicleService {
     }
 
     @Override
-    @Cacheable(value = "vehicles", key = "#id")
+    @Cacheable(value = CacheConfig.VEHICLES, key = "#id")
     public VehicleResponse getVehicleById(Long id) {
         log.debug("Fetching vehicle by id: {}", id);
         Vehicle vehicle = vehicleRepository.findById(id)
@@ -109,7 +110,7 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "vehicles", allEntries = true)
+    @CacheEvict(value = CacheConfig.VEHICLES, allEntries = true)
     public VehicleResponse updateVehicleStatus(Long id, VehicleStatus status) {
         log.info("Updating vehicle status: id={}, newStatus={}", id, status);
         Vehicle vehicle = vehicleRepository.findById(id)
@@ -123,7 +124,7 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "vehicles", allEntries = true)
+    @CacheEvict(value = CacheConfig.VEHICLES, allEntries = true)
     public VehicleResponse updateVehicle(Long id, VehicleRequest request) {
         log.info("Updating vehicle: id={}", id);
         Vehicle vehicle = vehicleRepository.findById(id)
@@ -191,7 +192,7 @@ public class VehicleServiceImpl implements VehicleService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "vehicles", allEntries = true)
+    @CacheEvict(value = CacheConfig.VEHICLES, allEntries = true)
     public void deleteVehicle(Long id) {
         log.info("Deleting vehicle: id={}", id);
         Vehicle vehicle = vehicleRepository.findById(id)

@@ -1,5 +1,6 @@
 package com.dms.demo.service.impl;
 
+import com.dms.demo.config.CacheConfig;
 import com.dms.demo.dto.request.DealershipRequest;
 import com.dms.demo.dto.response.DealershipResponse;
 import com.dms.demo.entity.Dealership;
@@ -26,7 +27,7 @@ public class DealershipServiceImpl implements DealershipService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "dealerships", allEntries = true)
+    @CacheEvict(value = CacheConfig.DEALERSHIPS, allEntries = true)
     public DealershipResponse createDealership(DealershipRequest request) {
         log.info("Creating dealership: {}", request.getDealershipCode());
         if (dealershipRepository.existsByDealershipCode(request.getDealershipCode())) {
@@ -40,14 +41,14 @@ public class DealershipServiceImpl implements DealershipService {
     }
 
     @Override
-    @Cacheable(value = "dealerships", key = "#id")
+    @Cacheable(value = CacheConfig.DEALERSHIPS, key = "#id")
     public DealershipResponse getDealershipById(Long id) {
         log.debug("Fetching dealership by id: {}", id);
         return mapToResponse(findById(id));
     }
 
     @Override
-    @Cacheable(value = "dealerships", key = "'all'")
+    @Cacheable(value = CacheConfig.DEALERSHIPS, key = "'all'")
     public List<DealershipResponse> getAllDealerships() {
         log.debug("Fetching all dealerships");
         return dealershipRepository.findAll().stream()
@@ -57,7 +58,7 @@ public class DealershipServiceImpl implements DealershipService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "dealerships", allEntries = true)
+    @CacheEvict(value = CacheConfig.DEALERSHIPS, allEntries = true)
     public DealershipResponse updateDealership(Long id, DealershipRequest request) {
         log.info("Updating dealership: id={}", id);
         Dealership dealership = findById(id);
@@ -73,7 +74,7 @@ public class DealershipServiceImpl implements DealershipService {
 
     @Override
     @Transactional
-    @CacheEvict(value = "dealerships", allEntries = true)
+    @CacheEvict(value = CacheConfig.DEALERSHIPS, allEntries = true)
     public void deleteDealership(Long id) {
         log.info("Deleting dealership: id={}", id);
         dealershipRepository.delete(findById(id));

@@ -19,20 +19,25 @@ import {
   Settings,
   LogOut,
   Layers,
+  ShieldCheck,
+  FlaskConical,
+  BadgeCheck,
 } from 'lucide-react';
 
 // Menu items with role-based access control
 const menuItems = [
-  { path: '/dashboard',  label: 'Dashboard',      icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
-  { path: '/inventory',  label: 'Inventory',       icon: Car,             roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
-  { path: '/bookings',   label: 'Bookings',        icon: BookOpen,        roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
-  { path: '/test-drives',label: 'Test Drives',     icon: TestTube,        roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
-  { path: '/customers',  label: 'Customers',       icon: Users,           roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
-  { path: '/exchange',   label: 'Exchange',        icon: RefreshCw,       roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
-  { path: '/accessories',label: 'Accessories',     icon: Package,         roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
-  { path: '/variants',   label: 'Variants',        icon: Layers,          roles: ['SUPER_ADMIN', 'DEALER_MANAGER'] },
-  { path: '/reports',    label: 'Sales Reports',   icon: BarChart3,       roles: ['SUPER_ADMIN', 'DEALER_MANAGER'] },
-  { path: '/admin',      label: 'Admin Settings',  icon: Settings,        roles: ['SUPER_ADMIN'] },
+  { path: '/dashboard',             label: 'Dashboard',              icon: LayoutDashboard, roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
+  { path: '/inventory',             label: 'Inventory',               icon: Car,             roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
+  { path: '/bookings',              label: 'Bookings',                icon: BookOpen,        roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
+  { path: '/test-drives',           label: 'Test Drives',             icon: TestTube,        roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
+  { path: '/customers',             label: 'Customers',               icon: Users,           roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
+  { path: '/exchange',              label: 'Exchange',                icon: RefreshCw,       roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
+  { path: '/accessories',           label: 'Accessories',             icon: Package,         roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
+  { path: '/variants',              label: 'Variants',                icon: Layers,          roles: ['SUPER_ADMIN', 'DEALER_MANAGER'] },
+  { path: '/reports',               label: 'Sales Reports',           icon: BarChart3,       roles: ['SUPER_ADMIN', 'DEALER_MANAGER'] },
+  { path: '/customer-verification', label: 'Verification Center',     icon: BadgeCheck,      roles: ['SUPER_ADMIN', 'DEALER_MANAGER', 'SALES_EXECUTIVE'] },
+  { path: '/advanced-features',     label: 'Advanced Features',       icon: FlaskConical,    roles: ['SUPER_ADMIN', 'DEALER_MANAGER'] },
+  { path: '/admin',                 label: 'Admin Settings',          icon: Settings,        roles: ['SUPER_ADMIN'] },
 ];
 
 /**
@@ -113,7 +118,7 @@ const Sidebar = ({ open, onClose }) => {
         })}
       </nav>
 
-      {/* Footer — User info + Logout */}
+      {/* Footer — User info + Security + Logout */}
       <div className="sidebar-footer">
         <div className="sidebar-user">
           <div className="sidebar-avatar">
@@ -128,6 +133,18 @@ const Sidebar = ({ open, onClose }) => {
             </p>
           </div>
         </div>
+
+        {/* Security Settings — MFA setup */}
+        <Link
+          to="/security"
+          className={`nav-item${isActive('/security') ? ' active' : ''}`}
+          onClick={onClose}
+          style={{ color: 'rgba(255,255,255,0.7)' }}
+        >
+          <ShieldCheck style={{ width: 16, height: 16, flexShrink: 0 }} />
+          <span>Security Settings</span>
+        </Link>
+
         <button
           onClick={handleLogoutClick}
           className="nav-item w-full"

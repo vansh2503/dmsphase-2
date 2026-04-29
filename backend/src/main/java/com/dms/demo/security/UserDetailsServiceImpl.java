@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 
 @Service
@@ -26,12 +27,18 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             throw new UsernameNotFoundException("User is inactive: " + username);
         }
 
+        // Determine live lock status — account is locked if flag is set AND lock hasn't expired
+        boolean locked = Boolean.TRUE.equals(user.getAccountLocked())
+                && user.getLockedUntil() != null
+                && LocalDateTime.now().isBefore(user.getLockedUntil());
+
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
-                .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())))
+                .authorities(Collections.singletonList(
+                        new SimpleGrantedAuthority("ROLE_" + user.getRole().name())))
                 .accountExpired(false)
-                .accountLocked(false)
+                .accountLocked(locked)
                 .credentialsExpired(false)
                 .disabled(!user.getIsActive())
                 .build();

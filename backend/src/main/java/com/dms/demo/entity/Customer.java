@@ -1,6 +1,7 @@
 package com.dms.demo.entity;
 
 import com.dms.demo.enums.CustomerType;
+import com.dms.demo.security.converter.EncryptedStringConverter;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.springframework.data.annotation.CreatedBy;
@@ -35,15 +36,19 @@ public class Customer {
     private String lastName;
     
     @Column(length = 100)
+    @Convert(converter = EncryptedStringConverter.class)
     private String email;
     
-    @Column(nullable = false, length = 15)
+    @Column(nullable = false, length = 500)
+    @Convert(converter = EncryptedStringConverter.class)
     private String phone;
     
-    @Column(name = "alternate_phone", length = 15)
+    @Column(name = "alternate_phone", length = 500)
+    @Convert(converter = EncryptedStringConverter.class)
     private String alternatePhone;
     
     @Column(columnDefinition = "TEXT")
+    @Convert(converter = EncryptedStringConverter.class)
     private String address;
     
     @Column(length = 50)
@@ -61,10 +66,12 @@ public class Customer {
     @Column(name = "anniversary_date")
     private LocalDate anniversaryDate;
     
-    @Column(name = "pan_number", length = 10)
+    @Column(name = "pan_number", length = 500)
+    @Convert(converter = EncryptedStringConverter.class)
     private String panNumber;
     
-    @Column(name = "aadhar_number", length = 12)
+    @Column(name = "aadhar_number", length = 500)
+    @Convert(converter = EncryptedStringConverter.class)
     private String aadharNumber;
     
     @Column(name = "driving_license", length = 20)

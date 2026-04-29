@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================
+  DMS PARENT POM — Multi-Module Architecture Reference
+  ============================================================
+  This file documents the target multi-module structure.
+  The project currently builds as a single module (pom.xml).
+
+  TARGET MODULE LAYOUT:
+    dms-parent
+    ├── dms-core     → entities, repositories, enums, shared domain
+    ├── dms-service  → services, DTOs, business logic, mappers
+    └── dms-api      → controllers, security, configs, main app
+
+  DEPENDENCY CHAIN (clean, no cycles):
+    dms-api → dms-service → dms-core
+
+  CURRENT STATE:
+  All code lives in the single 'backend' module under package
+  com.dms.demo.*. The logical module boundaries are enforced
+  via package structure (see package-info.java in each package).
+
+  TO ACTIVATE FULL MULTI-MODULE BUILD:
+  1. Rename this file to pom.xml (replacing the current one)
+  2. Move source files to their respective module directories
+  3. Update each module's pom.xml with correct dependencies
+  4. Run: mvn clean install from this directory
+
+  PACKAGE → MODULE MAPPING:
+    dms-core:
+      com.dms.demo.entity.*
+      com.dms.demo.repository.*
+      com.dms.demo.enums.*
+      com.dms.demo.exception.*
+
+    dms-service:
+      com.dms.demo.service.*
+      com.dms.demo.dto.*
+      com.dms.demo.util.*
+
+    dms-api:
+      com.dms.demo.controller.*
+      com.dms.demo.config.*
+      com.dms.demo.security.*
+      com.dms.demo.DMSApplication
+  ============================================================
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.dms</groupId>
+  <artifactId>dms-parent</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>DMS Parent</name>
+  <description>Hyundai Dealer Management System — Multi-Module Parent</description>
+
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.2.5</version>
+    <relativePath/>
+  </parent>
+
+  <properties>
+    <java.version>21</java.version>
+    <jjwt.version>0.11.5</jjwt.version>
+    <springdoc.version>2.5.0</springdoc.version>
+  </properties>
+
+  <modules>
+    <module>dms-core</module>
+    <module>dms-service</module>
+    <module>dms-api</module>
+  </modules>
+
+  <!-- Shared dependency management — versions declared once here -->
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>com.dms</groupId>
+        <artifactId>dms-core</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.dms</groupId>
+        <artifactId>dms-service</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-api</artifactId>
+        <version>${jjwt.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-impl</artifactId>
+        <version>${jjwt.version}</version>
+        <scope>runtime</scope>
+      </dependency>
+      <dependency>
+        <groupId>io.jsonwebtoken</groupId>
+        <artifactId>jjwt-jackson</artifactId>
+        <version>${jjwt.version}</version>
+        <scope>runtime</scope>
+      </dependency>
+      <dependency>
+        <groupId>org.springdoc</groupId>
+        <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+        <version>${springdoc.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+</project>
